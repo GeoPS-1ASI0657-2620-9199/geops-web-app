@@ -268,6 +268,50 @@ describe('OfferSearchStore', () => {
     expect(store.canConfirmReading()).toBeFalse();
   });
 
+  it('searches from the point moved on the map after an imprecise reading (QAS14)', async () => {
+    create({ status: 'GRANTED', point: POINT, accuracyMeters: 350 });
+    offers.findNearby.and.resolveTo(pageOf([nearbyOffer()]));
+    const moved = { latitude: -12.1189, longitude: -77.0311 };
+
+    await store.ensureStarted();
+    expect(store.pendingReading()?.point).toEqual(POINT);
+
+    await store.confirmPoint(moved);
+
+    expect(offers.findNearby).toHaveBeenCalledWith(moved, 10, 0, null, null);
+    expect(store.origin()).toEqual({ point: moved, accuracyMeters: 350 });
+    expect(store.pendingReading()).toBeNull();
+  });
+
+  it('marks the distance as approximate after an imprecise reading', async () => {
+    create({ status: 'GRANTED', point: POINT, accuracyMeters: 150 });
+    offers.findNearby.and.resolveTo(pageOf([nearbyOffer()]));
+
+    await store.ensureStarted();
+    await store.confirmPoint(POINT);
+
+    expect(store.approximateOrigin()).toBeTrue();
+  });
+
+  it('marks the distance as approximate from the center of a district', async () => {
+    create({ status: 'DENIED' });
+    offers.findNearby.and.resolveTo(pageOf([nearbyOffer()]));
+
+    await store.ensureStarted();
+    await store.chooseDistrict(JESUS_MARIA);
+
+    expect(store.approximateOrigin()).toBeTrue();
+  });
+
+  it('does not mark a precise reading as approximate', async () => {
+    create({ status: 'GRANTED', point: POINT, accuracyMeters: 80 });
+    offers.findNearby.and.resolveTo(pageOf([nearbyOffer()]));
+
+    await store.ensureStarted();
+
+    expect(store.approximateOrigin()).toBeFalse();
+  });
+
   it('searches right away from a reading of 80 m', async () => {
     create({ status: 'GRANTED', point: POINT, accuracyMeters: 80 });
     offers.findNearby.and.resolveTo(pageOf([nearbyOffer()]));
