@@ -309,7 +309,8 @@
     "imprecise": {
       "title": "Your location has a ±{{meters}} m margin",
       "description": "With more than 100 m of margin distances can be off by a block or two. Confirm the point if you are there, choose your district or try again with GPS on.",
-      "confirm": "Search from this point (±{{meters}} m)"
+      "confirm": "Search from this point (±{{meters}} m)",
+      "mapHint": "If you are not at the center of the circle, tap the map where you are or drag the marker."
     },
     "pick": {
       "title": "Choose your district",

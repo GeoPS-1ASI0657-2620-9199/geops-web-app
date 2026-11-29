@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { GeoAlert } from '../../../../shared/ui/geo-alert/geo-alert';
 import { GeoEmptyState } from '../../../../shared/ui/geo-empty-state/geo-empty-state';
 import { OfferSearchStore } from '../../../application/offer-search.store';
+import { ConfirmPoint } from '../confirm-point/confirm-point';
 import { DistrictPicker } from '../district-picker/district-picker';
 
 /**
@@ -16,7 +17,7 @@ import { DistrictPicker } from '../district-picker/district-picker';
 @Component({
   selector: 'app-search-gate',
   standalone: true,
-  imports: [DecimalPipe, MatButtonModule, TranslateModule, GeoAlert, GeoEmptyState, DistrictPicker],
+  imports: [DecimalPipe, MatButtonModule, TranslateModule, GeoAlert, GeoEmptyState, ConfirmPoint, DistrictPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (search.state()) {
@@ -33,15 +34,8 @@ import { DistrictPicker } from '../district-picker/district-picker';
             kind="warning"
             [title]="'nearbyPage.imprecise.title' | translate: { meters: (search.imprecision() | number: '1.0-0') }"
             [description]="'nearbyPage.imprecise.description' | translate">
-            @if (search.canConfirmReading()) {
-              <button
-                mat-stroked-button
-                type="button"
-                class="confirm-reading"
-                data-testid="confirm-reading"
-                (click)="search.confirmImpreciseReading()">
-                {{ 'nearbyPage.imprecise.confirm' | translate: { meters: (search.imprecision() | number: '1.0-0') } }}
-              </button>
+            @if (search.pendingReading(); as reading) {
+              <app-confirm-point [reading]="reading" (confirmed)="search.confirmPoint($event)" />
             }
           </geo-alert>
         }
@@ -96,7 +90,7 @@ import { DistrictPicker } from '../district-picker/district-picker';
       }
     }
   `,
-  styles: [`:host { display: flex; flex-direction: column; gap: 18px; } .confirm-reading { align-self: flex-start; margin-top: 8px; }`],
+  styles: [`:host { display: flex; flex-direction: column; gap: 18px; }`],
 })
 export class SearchGate {
   protected readonly search = inject(OfferSearchStore);
