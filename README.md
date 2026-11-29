@@ -31,7 +31,7 @@ construcción (`npm run build`), la carpeta publicada (`dist/geops-frontend/brow
 reescritura de cualquier ruta a `index.html`, para que las rutas de Angular funcionen al recargar.
 La versión publicada usa `src/environments/environment.prod.ts`, que apunta al gateway desplegado
 en Azure (`https://geops-g10.eastus.cloudapp.azure.com/api/v1`). El gateway acepta peticiones solo
-de `https://geops-web-app.vercel.app` y de `localhost`; las vistas previas de Vercel de cada rama no
+de `https://geops-web-app.vercel.app` y de `http://localhost:4200`; las vistas previas de Vercel de cada rama no
 pueden llamar a la API desplegada, así que se prueban contra el gateway local.
 
 ## Forma de trabajo
