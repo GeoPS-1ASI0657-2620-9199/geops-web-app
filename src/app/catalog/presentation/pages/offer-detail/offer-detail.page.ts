@@ -32,7 +32,7 @@ import { walkingDirectionsUrl } from '../../../../shared/ui/map-links';
 const OFFER_NOT_FOUND = 'OFFER_NOT_FOUND';
 const UNAUTHORIZED = 'UNAUTHORIZED';
 /** Answers of reservation-service with their own text in offerDetailPage.reserveError.<CODE>. */
-const KNOWN_RESERVE_ERRORS = ['OFFER_NOT_AVAILABLE', OFFER_NOT_FOUND, 'CATALOG_UNAVAILABLE'];
+const KNOWN_RESERVE_ERRORS = ['OFFER_NOT_AVAILABLE', 'OFFER_ALREADY_REDEEMED', 'OFFER_ALREADY_REPORTED', OFFER_NOT_FOUND, 'CATALOG_UNAVAILABLE'];
 const DEFAULT_RESERVE_ERROR = 'DEFAULT';
 type ViewState = 'loading' | 'ready' | 'not-found' | 'error';
 
