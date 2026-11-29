@@ -22,6 +22,7 @@ export type Rejection =
   | 'REDEEMED'
   | 'EXPIRED'
   | 'REPORTED'
+  | 'WITHDRAWN'
   | 'NETWORK'
   | 'UNEXPECTED';
 
@@ -32,6 +33,7 @@ const REJECTION_BY_CODE: Readonly<Record<string, Rejection>> = {
   FORBIDDEN: 'OTHER_BUSINESS',
   RESERVATION_EXPIRED: 'EXPIRED',
   RESERVATION_REPORTED: 'REPORTED',
+  OFFER_WITHDRAWN: 'WITHDRAWN',
   [NETWORK_ERROR]: 'NETWORK',
 };
 

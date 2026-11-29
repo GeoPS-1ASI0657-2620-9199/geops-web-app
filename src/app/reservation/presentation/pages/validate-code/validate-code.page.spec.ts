@@ -178,6 +178,11 @@ describe('ValidateCodePage', () => {
     await confirm();
     expect(rejection()).toBe('REPORTED');
 
+    reservations.redeem.and.rejectWith(new ApiError('OFFER_WITHDRAWN', 'retirada'));
+    await validate('K7P3XM9Q');
+    await confirm();
+    expect(rejection()).toBe('WITHDRAWN');
+
     reservations.redeem.and.rejectWith(new ApiError('INTERNAL_ERROR', 'falla'));
     await validate('K7P3XM9Q');
     await confirm();

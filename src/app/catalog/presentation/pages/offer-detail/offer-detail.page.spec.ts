@@ -313,6 +313,15 @@ describe('OfferDetailPage', () => {
       expect(navigate).not.toHaveBeenCalled();
     });
 
+    it('tells the consumer they already reported the offer on OFFER_ALREADY_REPORTED', async () => {
+      reservations.reserve.and.rejectWith(new ApiError('OFFER_ALREADY_REPORTED', 'Consumer 2001 already reported offer 1052'));
+      await renderAvailable();
+
+      const text = await clickReserve();
+
+      expect(text).toContain('offerDetailPage.reserveError.OFFER_ALREADY_REPORTED.title');
+    });
+
     it('shows the message of the service for an answer it has no text for', async () => {
       reservations.reserve.and.rejectWith(new ApiError('INTERNAL_ERROR', 'The operation could not be completed'));
       await renderAvailable();

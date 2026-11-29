@@ -369,6 +369,10 @@
         "title": "Esta oferta ya no se puede reservar",
         "description": "Venció o el comercio la retiró hace un momento. No se te cobró nada."
       },
+      "OFFER_ALREADY_REPORTED": {
+        "title": "Ya reportaste esta oferta",
+        "description": "Como reportaste que el comercio no la respetó, no puedes volver a reservarla."
+      },
       "OFFER_ALREADY_REDEEMED": {
         "title": "Ya canjeaste esta oferta",
         "description": "Cada oferta se canjea una vez por persona. Busca otras ofertas cerca de ti."
@@ -632,6 +636,7 @@
       "OFFER_NOT_FOUND": "Todavía no podemos guardar esta oferta. Inténtalo más tarde.",
       "OFFER_EXPIRED": "Esta oferta ya venció.",
       "OFFER_ALREADY_REDEEMED": "Ya canjeaste esta oferta. Cada oferta se canjea una vez por persona.",
+      "OFFER_ALREADY_REPORTED": "Ya reportaste esta oferta, así que no puedes volver a reservarla.",
       "CATALOG_UNAVAILABLE": "El catálogo no respondió. Inténtalo de nuevo.",
       "DEFAULT": "No pudimos completar la acción. Inténtalo de nuevo."
     }
@@ -732,6 +737,10 @@
       "REPORTED": {
         "title": "Esta reserva tiene un reporte abierto",
         "description": "Revísalo en Reportes antes de cobrar."
+      },
+      "WITHDRAWN": {
+        "title": "Esta oferta ya no se puede canjear",
+        "description": "Fue retirada o su campaña está pausada, así que el código {{code}} ya no vale."
       },
       "NETWORK": {
         "title": "No pudimos validar el código",
