@@ -22,6 +22,7 @@ import { ListMyCampaignsUseCase } from '../../../application/list-my-campaigns.u
 import { VerifyBusinessUseCase } from '../../../../iam/application/verify-business.use-case';
 import { ListOfferCategoriesUseCase } from '../../../application/list-offer-categories.use-case';
 import { CampaignZone, hasValidRegularPrice, todayInLima } from '../../../domain/model/campaign';
+import { CampaignPreview, CampaignPreviewData, PreviewOffer } from '../../components/campaign-preview/campaign-preview';
 import { ZoneSelector } from '../../components/zone-selector/zone-selector';
 import { isoDatepickerProviders } from './iso-date-adapter';
 
@@ -35,6 +36,11 @@ const END_DATE_CODES = ['CAMPAIGN_ALREADY_ENDED', 'INVALID_CAMPAIGN_PERIOD'];
 const MIN_PRICE = 0.01;
 const httpsLink = Validators.pattern(/^https:\/\/\S+$/);
 const PHOTO_UPLOAD_FAILED = 'No pudimos subir la foto. Inténtalo de nuevo.';
+const STEP_DATA = 0;
+const STEP_ZONE = 1;
+const STEP_PREVIEW = 2;
+const STEP_KEYS = ['data', 'zone', 'preview'] as const;
+const DATA_CONTROLS = ['name', 'description', 'start', 'end', 'budget', 'offers'] as const;
 
 /** A photo chosen for an offer: its local preview while and after it uploads. */
 interface OfferPhoto {
@@ -85,6 +91,7 @@ function withEntry<V>(map: ReadonlyMap<AbstractControl, V>, key: AbstractControl
     GeoLocationPicker,
     BusinessSeal,
     ZoneSelector,
+    CampaignPreview,
   ],
   providers: [
     // The calendar labels in the language of the app (Spanish by default), only where a datepicker exists.
@@ -107,6 +114,13 @@ export class CreateCampaignPage {
   private readonly injector = inject(Injector);
 
   protected readonly today = todayInLima();
+  protected readonly stepData = STEP_DATA;
+  protected readonly stepZone = STEP_ZONE;
+  protected readonly stepPreview = STEP_PREVIEW;
+  protected readonly stepKeys = STEP_KEYS;
+  /** Three steps over one form, so going back keeps everything typed (QAS13). */
+  protected readonly step = signal(STEP_DATA);
+  protected readonly preview = signal<CampaignPreviewData | null>(null);
   protected readonly storePoint = signal<GeoPoint | null>(null);
   protected readonly zone = signal<CampaignZone | null>(null);
   /** Radius drawn on the store map; a district zone draws none. */
@@ -271,6 +285,88 @@ export class CreateCampaignPage {
     this.storePoint.set(point);
   }
 
+  next(): void {
+    if (this.step() === STEP_DATA && !this.dataIsValid()) {
+      DATA_CONTROLS.forEach((name) => this.form.controls[name].markAllAsTouched());
+      return;
+    }
+    if (this.step() === STEP_ZONE && !this.zoneIsReady()) {
+      return;
+    }
+    this.alert.set(null);
+    this.goTo(this.step() + 1);
+  }
+
+  back(): void {
+    this.goTo(Math.max(STEP_DATA, this.step() - 1));
+  }
+
+  goTo(step: number): void {
+    if (step === STEP_PREVIEW) {
+      this.preview.set(this.previewData());
+    }
+    this.step.set(step);
+    this.revealSteps();
+  }
+
+  /** Enter in a field moves to the next step; only the preview publishes. */
+  onFormSubmit(): void {
+    if (this.step() === STEP_PREVIEW) {
+      void this.submit();
+    } else {
+      this.next();
+    }
+  }
+
+  private dataIsValid(): boolean {
+    return DATA_CONTROLS.every((name) => this.form.controls[name].valid);
+  }
+
+  private zoneIsReady(): boolean {
+    const address = this.form.controls.address;
+    if (address.invalid) {
+      address.markAsTouched();
+      return false;
+    }
+    if (!this.zone()) {
+      this.warnMissingZone();
+      return false;
+    }
+    return true;
+  }
+
+  private warnMissingZone(): void {
+    this.alert.set({
+      title: 'Falta la zona de la campaña',
+      description: 'Marca tu local en el mapa para usar un radio, o elige un distrito.',
+    });
+    this.revealAlert();
+  }
+
+  private previewData(): CampaignPreviewData {
+    const value = this.form.getRawValue();
+    return {
+      name: value.name,
+      start: value.start,
+      end: value.end,
+      address: value.address,
+      zone: this.zone(),
+      offers: this.offers.controls.map((offer) => this.previewOffer(offer)),
+    };
+  }
+
+  private previewOffer(offer: AbstractControl): PreviewOffer {
+    const value = offer.getRawValue();
+    return {
+      title: value.title,
+      category: value.category,
+      price: Number(value.price),
+      regularPrice: value.regularPrice != null ? Number(value.regularPrice) : null,
+      validTo: value.validTo,
+      imageUrl: this.photoOf(offer)?.preview ?? (value.imageUrl?.trim() || null),
+    };
+  }
+
   async submit(): Promise<void> {
     if (this.form.invalid || this.submitting() || this.uploading()) {
       this.form.markAllAsTouched();
@@ -278,11 +374,7 @@ export class CreateCampaignPage {
     }
     const zone = this.zone();
     if (!zone) {
-      this.alert.set({
-        title: 'Falta la zona de la campaña',
-        description: 'Marca tu local en el mapa para usar un radio, o elige un distrito.',
-      });
-      this.revealAlert();
+      this.warnMissingZone();
       return;
     }
     const value = this.form.getRawValue();
@@ -321,6 +413,7 @@ export class CreateCampaignPage {
       this.rejectedEnd.set(true);
       this.form.controls.end.updateValueAndValidity({ emitEvent: false });
       this.form.controls.end.markAsTouched();
+      this.step.set(STEP_DATA);
     }
     this.alert.set({
       title: apiError?.code === 'CAMPAIGN_ALREADY_ENDED' ? 'La vigencia que elegiste ya pasó' : 'No pudimos publicar la campaña',
@@ -329,14 +422,21 @@ export class CreateCampaignPage {
     this.revealAlert();
   }
 
+  /** On a phone the new step starts below the fold, so bring its header into view. */
+  private revealSteps(): void {
+    this.reveal('.steps', 'start');
+  }
+
   /** The alert sits above the form and the owner is at the button, so bring it into view. */
   private revealAlert(): void {
+    this.reveal('geo-alert', 'center');
+  }
+
+  private reveal(selector: string, block: ScrollLogicalPosition): void {
     afterNextRender(
       () => {
         const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.host.nativeElement
-          .querySelector('geo-alert')
-          ?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
+        this.host.nativeElement.querySelector(selector)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block });
       },
       { injector: this.injector },
     );
