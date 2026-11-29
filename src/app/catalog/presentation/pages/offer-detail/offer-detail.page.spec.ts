@@ -303,6 +303,16 @@ describe('OfferDetailPage', () => {
       expect(reserveButton()!.disabled).toBeFalse();
     });
 
+    it('tells the consumer they already redeemed the offer on OFFER_ALREADY_REDEEMED', async () => {
+      reservations.reserve.and.rejectWith(new ApiError('OFFER_ALREADY_REDEEMED', 'Consumer 2001 already redeemed offer 1052'));
+      await renderAvailable();
+
+      const text = await clickReserve();
+
+      expect(text).toContain('offerDetailPage.reserveError.OFFER_ALREADY_REDEEMED.title');
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
     it('shows the message of the service for an answer it has no text for', async () => {
       reservations.reserve.and.rejectWith(new ApiError('INTERNAL_ERROR', 'The operation could not be completed'));
       await renderAvailable();

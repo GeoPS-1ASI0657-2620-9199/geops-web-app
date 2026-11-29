@@ -369,6 +369,10 @@
         "title": "This offer can no longer be reserved",
         "description": "It expired or the business withdrew it a moment ago. You were not charged."
       },
+      "OFFER_ALREADY_REDEEMED": {
+        "title": "You already redeemed this offer",
+        "description": "Each offer can be redeemed once per person. Look for other offers near you."
+      },
       "OFFER_NOT_FOUND": {
         "title": "This offer no longer exists",
         "description": "The business removed it from the catalog. Look for other offers near you."
@@ -627,6 +631,7 @@
       "OFFER_NOT_AVAILABLE": "This deal can no longer be reserved.",
       "OFFER_NOT_FOUND": "This deal cannot be saved yet. Try again later.",
       "OFFER_EXPIRED": "This deal has ended.",
+      "OFFER_ALREADY_REDEEMED": "You already redeemed this deal. Each deal can be redeemed once per person.",
       "CATALOG_UNAVAILABLE": "The catalog did not answer. Try again.",
       "DEFAULT": "We could not complete that. Try again."
     }
