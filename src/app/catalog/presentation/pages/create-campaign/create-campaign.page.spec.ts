@@ -22,7 +22,9 @@ interface PageInternals {
       offers: { at(i: number): AbstractControl; length: number };
     };
   };
-  zone: { set(z: unknown): void };
+  zone: { set(z: unknown): void; (): unknown };
+  storePoint(): unknown;
+  step(): number;
   uploading(): boolean;
 }
 
@@ -57,6 +59,22 @@ describe('CreateCampaignPage', () => {
     });
     page.onStorePoint({ latitude: -12.1211, longitude: -77.0297 });
     internals.zone.set({ type: 'RADIUS', center: { latitude: -12.1211, longitude: -77.0297 }, radiusMeters: 800 });
+  };
+
+  const fillAhead = () => {
+    fill();
+    internals.form.patchValue({ start: '2099-10-05', end: '2099-10-31' });
+    offer().patchValue({ validTo: '2099-10-15' });
+  };
+
+  const stepHidden = (name: string) => host().querySelector<HTMLElement>(`[data-testid="step-${name}"]`)!.hidden;
+
+  const click = (testId: string) => {
+    const visible = [...host().querySelectorAll<HTMLButtonElement>(`[data-testid="${testId}"]`)].find(
+      (button) => !button.closest<HTMLElement>('[hidden]'),
+    );
+    visible!.click();
+    fixture.detectChanges();
   };
 
   beforeEach(async () => {
@@ -308,6 +326,112 @@ describe('CreateCampaignPage', () => {
     expect(host().querySelector('[data-testid="offer-photo"]')).toBeNull();
     expect(host().querySelector('[data-testid="offer-image-url"]')).not.toBeNull();
     expect(host().querySelector('[data-testid="upload-photo"]')).not.toBeNull();
+  });
+
+  it('starts on the data step and does not move on with an empty name (QAS13)', () => {
+    fixture.detectChanges();
+
+    click('step-next');
+
+    expect(internals.step()).toBe(0);
+    expect(stepHidden('data')).toBeFalse();
+    expect(stepHidden('zone')).toBeTrue();
+    expect(stepHidden('preview')).toBeTrue();
+    expect(host().querySelector('[data-testid="campaign-step"][aria-current="step"]')?.textContent).toContain('createCampaign.steps.data');
+  });
+
+  it('asks for the zone before showing the preview', () => {
+    fillAhead();
+    internals.zone.set(null);
+
+    page.next();
+    page.next();
+
+    expect(internals.step()).toBe(1);
+    expect(useCase.execute).not.toHaveBeenCalled();
+    fixture.detectChanges();
+    expect(host().textContent).toContain('Falta la zona de la campaña');
+  });
+
+  it('keeps what was typed and the zone when going back from the preview (QAS13)', () => {
+    fixture.detectChanges();
+    fillAhead();
+    fixture.detectChanges();
+    const map = host().querySelector('geo-location-picker');
+    const zoneSelector = host().querySelector('app-zone-selector');
+
+    click('step-next');
+    click('step-next');
+    expect(internals.step()).toBe(2);
+    click('edit-data');
+
+    expect(internals.step()).toBe(0);
+    expect((internals.form as unknown as { value: { name: string } }).value.name).toBe('Almuerzos de octubre');
+    expect(offer().get('title')?.value).toBe('2x1 en almuerzos ejecutivos');
+    expect(internals.form.controls.address.value).toBe('Av. Larco 345, Miraflores');
+    expect(internals.storePoint()).toEqual({ latitude: -12.1211, longitude: -77.0297 });
+    expect(internals.zone()).not.toBeNull();
+    expect(host().querySelector('geo-location-picker')).toBe(map);
+    expect(host().querySelector('app-zone-selector')).toBe(zoneSelector);
+  });
+
+  it('shows one card per offer with its price, regular price and uploaded photo in the preview', async () => {
+    uploader.upload.and.resolveTo({ imageId: '7f1c', url: PHOTO_URL });
+    fixture.detectChanges();
+    fillAhead();
+    offer().patchValue({ regularPrice: 30 });
+    await page.uploadPhoto(offer(), photo());
+    page.addOffer();
+    offer(1).patchValue({ title: 'Postre gratis', conditions: 'Con el menú.', price: 5, validTo: '2099-10-20', category: 'Gastronomía' });
+    fixture.detectChanges();
+
+    click('step-next');
+    click('step-next');
+
+    const cards = host().querySelectorAll('[data-testid="campaign-preview-card"]');
+    expect(cards.length).toBe(2);
+    expect(cards[0].textContent).toContain('2x1 en almuerzos ejecutivos');
+    expect(cards[0].textContent).toContain('Restaurante Don Pepe');
+    expect(cards[0].querySelector('.price')?.textContent).toContain('15');
+    expect(cards[0].querySelector('.regular')?.textContent).toContain('30');
+    expect(cards[0].querySelector('img')?.getAttribute('src')).toMatch(/^blob:/);
+    expect(cards[1].textContent).toContain('Postre gratis');
+    expect(cards[1].querySelector('.regular')).toBeNull();
+    expect(host().querySelector('[data-testid="campaign-preview-zone"]')?.textContent).toContain('createCampaign.preview.radius');
+  });
+
+  it('publishes only from the preview step', async () => {
+    useCase.execute.and.resolveTo({ campaignId: 31, name: 'Almuerzos de octubre', status: 'ACTIVE' });
+    fixture.detectChanges();
+    fillAhead();
+    fixture.detectChanges();
+    const form = host().querySelector('form')!;
+
+    form.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(useCase.execute).not.toHaveBeenCalled();
+    expect(internals.step()).toBe(1);
+    expect(host().querySelector<HTMLElement>('[data-testid="publish"]')!.closest('[hidden]')).not.toBeNull();
+
+    click('step-next');
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(useCase.execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes back to the data step when Catalog rejects the end date (CA-05.3)', async () => {
+    fillAhead();
+    page.next();
+    page.next();
+    expect(internals.step()).toBe(2);
+    useCase.execute.and.rejectWith(new ApiError('INVALID_CAMPAIGN_PERIOD', 'La fecha de fin debe ser posterior al inicio.'));
+
+    await page.submit();
+
+    expect(internals.step()).toBe(0);
+    expect(internals.form.controls.end.hasError('rule')).toBeTrue();
   });
 
   it('fills the store with the profile address and the point of the last campaign', async () => {

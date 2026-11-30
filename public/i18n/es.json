@@ -869,7 +869,28 @@
     "uploadingPhoto": "Subiendo foto…",
     "photoReady": "Foto lista.",
     "removePhoto": "Quitar foto",
-    "photoAlt": "Foto de la oferta"
+    "photoAlt": "Foto de la oferta",
+    "steps": {
+      "label": "Pasos para crear la campaña",
+      "data": "Datos y ofertas",
+      "zone": "Local y zona",
+      "preview": "Vista previa",
+      "next": "Siguiente",
+      "back": "Atrás"
+    },
+    "preview": {
+      "title": "Así verán tu campaña",
+      "intro": "Revisa las tarjetas antes de publicar. Puedes volver a cualquier paso sin perder lo que llenaste.",
+      "campaign": "Campaña",
+      "period": "Vigencia",
+      "store": "Local",
+      "zone": "Zona",
+      "radius": "Radio de {{meters}} m alrededor de tu local",
+      "district": "Distrito {{district}}",
+      "cards": "Tarjetas de las ofertas",
+      "editData": "Editar datos",
+      "editZone": "Editar zona"
+    }
   },
   "publicSources": {
     "title": "Fuentes públicas, sin garantía",

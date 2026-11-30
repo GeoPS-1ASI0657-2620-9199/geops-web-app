@@ -869,7 +869,28 @@
     "uploadingPhoto": "Uploading photo…",
     "photoReady": "Photo ready.",
     "removePhoto": "Remove photo",
-    "photoAlt": "Photo of the offer"
+    "photoAlt": "Photo of the offer",
+    "steps": {
+      "label": "Steps to create the campaign",
+      "data": "Details and offers",
+      "zone": "Store and zone",
+      "preview": "Preview",
+      "next": "Next",
+      "back": "Back"
+    },
+    "preview": {
+      "title": "This is how your campaign will look",
+      "intro": "Check the cards before publishing. You can go back to any step without losing what you filled in.",
+      "campaign": "Campaign",
+      "period": "Validity",
+      "store": "Store",
+      "zone": "Zone",
+      "radius": "{{meters}} m radius around your store",
+      "district": "District {{district}}",
+      "cards": "Offer cards",
+      "editData": "Edit details",
+      "editZone": "Edit zone"
+    }
   },
   "publicSources": {
     "title": "Public sources, no guarantee",
