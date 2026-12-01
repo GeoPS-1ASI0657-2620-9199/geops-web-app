@@ -16,7 +16,7 @@
   <app-search-gate>
     <app-search-panel
       [placeLabel]="placeLabel()"
-      [approximate]="!!search.origin()?.districtName"
+      [approximate]="search.approximateOrigin()"
       [radius]="search.radius()"
       [categories]="search.categories()"
       [showCategories]="false"

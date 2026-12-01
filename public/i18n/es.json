@@ -309,7 +309,8 @@
     "imprecise": {
       "title": "Tu ubicación tiene un margen de ±{{meters}} m",
       "description": "Con más de 100 m de margen las distancias pueden fallar por una o dos cuadras. Confirma el punto si estás ahí, elige tu distrito o vuelve a intentar con el GPS activado.",
-      "confirm": "Buscar desde este punto (±{{meters}} m)"
+      "confirm": "Buscar desde este punto (±{{meters}} m)",
+      "mapHint": "Si no estás en el centro del círculo, toca el mapa donde estás o arrastra el marcador."
     },
     "pick": {
       "title": "Elige tu distrito",
@@ -367,6 +368,14 @@
       "OFFER_NOT_AVAILABLE": {
         "title": "Esta oferta ya no se puede reservar",
         "description": "Venció o el comercio la retiró hace un momento. No se te cobró nada."
+      },
+      "OFFER_ALREADY_REPORTED": {
+        "title": "Ya reportaste esta oferta",
+        "description": "Como reportaste que el comercio no la respetó, no puedes volver a reservarla."
+      },
+      "OFFER_ALREADY_REDEEMED": {
+        "title": "Ya canjeaste esta oferta",
+        "description": "Cada oferta se canjea una vez por persona. Busca otras ofertas cerca de ti."
       },
       "OFFER_NOT_FOUND": {
         "title": "Esta oferta ya no existe",
@@ -626,6 +635,8 @@
       "OFFER_NOT_AVAILABLE": "Esta oferta ya no se puede reservar.",
       "OFFER_NOT_FOUND": "Todavía no podemos guardar esta oferta. Inténtalo más tarde.",
       "OFFER_EXPIRED": "Esta oferta ya venció.",
+      "OFFER_ALREADY_REDEEMED": "Ya canjeaste esta oferta. Cada oferta se canjea una vez por persona.",
+      "OFFER_ALREADY_REPORTED": "Ya reportaste esta oferta, así que no puedes volver a reservarla.",
       "CATALOG_UNAVAILABLE": "El catálogo no respondió. Inténtalo de nuevo.",
       "DEFAULT": "No pudimos completar la acción. Inténtalo de nuevo."
     }
@@ -726,6 +737,10 @@
       "REPORTED": {
         "title": "Esta reserva tiene un reporte abierto",
         "description": "Revísalo en Reportes antes de cobrar."
+      },
+      "WITHDRAWN": {
+        "title": "Esta oferta ya no se puede canjear",
+        "description": "Fue retirada o su campaña está pausada, así que el código {{code}} ya no vale."
       },
       "NETWORK": {
         "title": "No pudimos validar el código",
@@ -854,7 +869,28 @@
     "uploadingPhoto": "Subiendo foto…",
     "photoReady": "Foto lista.",
     "removePhoto": "Quitar foto",
-    "photoAlt": "Foto de la oferta"
+    "photoAlt": "Foto de la oferta",
+    "steps": {
+      "label": "Pasos para crear la campaña",
+      "data": "Datos y ofertas",
+      "zone": "Local y zona",
+      "preview": "Vista previa",
+      "next": "Siguiente",
+      "back": "Atrás"
+    },
+    "preview": {
+      "title": "Así verán tu campaña",
+      "intro": "Revisa las tarjetas antes de publicar. Puedes volver a cualquier paso sin perder lo que llenaste.",
+      "campaign": "Campaña",
+      "period": "Vigencia",
+      "store": "Local",
+      "zone": "Zona",
+      "radius": "Radio de {{meters}} m alrededor de tu local",
+      "district": "Distrito {{district}}",
+      "cards": "Tarjetas de las ofertas",
+      "editData": "Editar datos",
+      "editZone": "Editar zona"
+    }
   },
   "publicSources": {
     "title": "Fuentes públicas, sin garantía",

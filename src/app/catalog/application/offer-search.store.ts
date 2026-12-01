@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiError, NETWORK_ERROR } from '../../shared/domain/api-error';
 import { GeoPoint } from '../../shared/domain/geo-point';
 import { LimaDistrict } from '../domain/model/lima-district';
-import { GrantedReading } from '../domain/model/location-reading';
+import { GrantedReading, MAX_ACCURACY_METERS } from '../domain/model/location-reading';
 import {
   NearbyOffer,
   NearbyOfferPage,
@@ -66,6 +66,13 @@ export class OfferSearchStore {
   readonly nextRadius = computed(() => widerRadius(this.radius()));
   /** True while there is an imprecise reading the consumer can still confirm. */
   readonly canConfirmReading = computed(() => this.impreciseReading() !== null);
+  /** The imprecise reading waiting for the consumer, to show it on the map (QAS14). */
+  readonly pendingReading = this.impreciseReading.asReadonly();
+  /** Distances are approximate from the center of a district or from a reading worse than 100 m (QAS14). */
+  readonly approximateOrigin = computed(() => {
+    const origin = this.origin();
+    return !!origin?.districtName || (origin?.accuracyMeters ?? 0) > MAX_ACCURACY_METERS;
+  });
   readonly total = computed(() => this.lastPage()?.totalElements ?? 0);
   /**
    * The chips: the closed list of Catalog. If it could not be read, the categories present in the
@@ -143,6 +150,17 @@ export class OfferSearchStore {
     const reading = this.impreciseReading();
     if (reading) {
       await this.searchFrom(reading);
+    }
+  }
+
+  /**
+   * The consumer keeps the imprecise point or moves it on the map and searches from there (QAS14).
+   * The margin of the reading stays in the origin, so the distances are still shown as approximate.
+   */
+  async confirmPoint(point: GeoPoint): Promise<void> {
+    const reading = this.impreciseReading();
+    if (reading) {
+      await this.searchFrom({ ...reading, point });
     }
   }
 

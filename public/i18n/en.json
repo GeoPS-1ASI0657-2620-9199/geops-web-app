@@ -309,7 +309,8 @@
     "imprecise": {
       "title": "Your location has a ±{{meters}} m margin",
       "description": "With more than 100 m of margin distances can be off by a block or two. Confirm the point if you are there, choose your district or try again with GPS on.",
-      "confirm": "Search from this point (±{{meters}} m)"
+      "confirm": "Search from this point (±{{meters}} m)",
+      "mapHint": "If you are not at the center of the circle, tap the map where you are or drag the marker."
     },
     "pick": {
       "title": "Choose your district",
@@ -367,6 +368,14 @@
       "OFFER_NOT_AVAILABLE": {
         "title": "This offer can no longer be reserved",
         "description": "It expired or the business withdrew it a moment ago. You were not charged."
+      },
+      "OFFER_ALREADY_REPORTED": {
+        "title": "You already reported this offer",
+        "description": "Since you reported that the business did not honor it, you cannot reserve it again."
+      },
+      "OFFER_ALREADY_REDEEMED": {
+        "title": "You already redeemed this offer",
+        "description": "Each offer can be redeemed once per person. Look for other offers near you."
       },
       "OFFER_NOT_FOUND": {
         "title": "This offer no longer exists",
@@ -626,6 +635,8 @@
       "OFFER_NOT_AVAILABLE": "This deal can no longer be reserved.",
       "OFFER_NOT_FOUND": "This deal cannot be saved yet. Try again later.",
       "OFFER_EXPIRED": "This deal has ended.",
+      "OFFER_ALREADY_REDEEMED": "You already redeemed this deal. Each deal can be redeemed once per person.",
+      "OFFER_ALREADY_REPORTED": "You already reported this deal, so you cannot reserve it again.",
       "CATALOG_UNAVAILABLE": "The catalog did not answer. Try again.",
       "DEFAULT": "We could not complete that. Try again."
     }
@@ -726,6 +737,10 @@
       "REPORTED": {
         "title": "This reservation has an open report",
         "description": "Check it in Reports before charging."
+      },
+      "WITHDRAWN": {
+        "title": "This offer can no longer be redeemed",
+        "description": "It was withdrawn or its campaign is paused, so code {{code}} is no longer valid."
       },
       "NETWORK": {
         "title": "We could not validate the code",
@@ -854,7 +869,28 @@
     "uploadingPhoto": "Uploading photo…",
     "photoReady": "Photo ready.",
     "removePhoto": "Remove photo",
-    "photoAlt": "Photo of the offer"
+    "photoAlt": "Photo of the offer",
+    "steps": {
+      "label": "Steps to create the campaign",
+      "data": "Details and offers",
+      "zone": "Store and zone",
+      "preview": "Preview",
+      "next": "Next",
+      "back": "Back"
+    },
+    "preview": {
+      "title": "This is how your campaign will look",
+      "intro": "Check the cards before publishing. You can go back to any step without losing what you filled in.",
+      "campaign": "Campaign",
+      "period": "Validity",
+      "store": "Store",
+      "zone": "Zone",
+      "radius": "{{meters}} m radius around your store",
+      "district": "District {{district}}",
+      "cards": "Offer cards",
+      "editData": "Edit details",
+      "editZone": "Edit zone"
+    }
   },
   "publicSources": {
     "title": "Public sources, no guarantee",

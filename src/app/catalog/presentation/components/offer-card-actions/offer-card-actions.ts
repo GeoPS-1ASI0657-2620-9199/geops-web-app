@@ -11,7 +11,7 @@ import { ApiError } from '../../../../shared/domain/api-error';
 
 const UNAUTHORIZED = 'UNAUTHORIZED';
 /** Answers with their own text in offerActions.errors.<CODE>. */
-const KNOWN_ERRORS = ['OFFER_NOT_AVAILABLE', 'OFFER_NOT_FOUND', 'OFFER_EXPIRED', 'CATALOG_UNAVAILABLE'];
+const KNOWN_ERRORS = ['OFFER_NOT_AVAILABLE', 'OFFER_NOT_FOUND', 'OFFER_EXPIRED', 'OFFER_ALREADY_REDEEMED', 'OFFER_ALREADY_REPORTED', 'CATALOG_UNAVAILABLE'];
 const SNACK_MILLIS = 4000;
 
 /**

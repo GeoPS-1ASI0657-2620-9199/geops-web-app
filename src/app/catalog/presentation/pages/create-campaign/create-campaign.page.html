@@ -17,8 +17,17 @@
     <geo-alert kind="error" [title]="a.title" [description]="a.description" />
   }
 
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="layout">
-    <div class="column">
+  <ol class="steps" [attr.aria-label]="'createCampaign.steps.label' | translate">
+    @for (key of stepKeys; track key; let i = $index) {
+      <li class="step-item" [class.current]="step() === i" [class.done]="i < step()" [attr.aria-current]="step() === i ? 'step' : null" data-testid="campaign-step">
+        <span class="step-number geo-tabular" aria-hidden="true">{{ i + 1 }}</span>
+        <span class="step-name">{{ 'createCampaign.steps.' + key | translate }}</span>
+      </li>
+    }
+  </ol>
+
+  <form [formGroup]="form" (ngSubmit)="onFormSubmit()" novalidate class="layout">
+    <div class="column" [hidden]="step() !== stepData" data-testid="step-data">
       <div class="panel">
         <h2 class="geo-section-title">La campaña</h2>
         <mat-form-field appearance="outline">
@@ -143,9 +152,14 @@
           Agregar otra oferta
         </button>
       </div>
+
+      <div class="actions step-actions">
+        <a mat-stroked-button class="cancel" routerLink="/campaigns">Cancelar</a>
+        <button mat-flat-button type="button" (click)="next()" data-testid="step-next">{{ 'createCampaign.steps.next' | translate }}</button>
+      </div>
     </div>
 
-    <div class="column">
+    <div class="column" [hidden]="step() !== stepZone" data-testid="step-zone">
       <div class="panel">
         <h2 class="geo-section-title">{{ 'createCampaign.storeTitle' | translate }}</h2>
         <mat-form-field appearance="outline">
@@ -162,8 +176,33 @@
         <p class="geo-meta">Toca el mapa en la puerta de tu local. Con ese punto se mide la distancia.</p>
       </div>
 
+      <div class="actions step-actions">
+        <button mat-stroked-button type="button" (click)="back()" data-testid="step-back">{{ 'createCampaign.steps.back' | translate }}</button>
+        <button mat-flat-button type="button" (click)="next()" data-testid="step-next">{{ 'createCampaign.steps.next' | translate }}</button>
+      </div>
+    </div>
+
+    <div class="column" [hidden]="step() !== stepPreview" data-testid="step-preview">
+      <div class="panel">
+        <h2 class="geo-section-title">{{ 'createCampaign.preview.title' | translate }}</h2>
+        <p class="geo-meta intro">{{ 'createCampaign.preview.intro' | translate }}</p>
+        @if (preview(); as campaign) {
+          <app-campaign-preview [campaign]="campaign" [businessName]="businessName()" />
+        }
+        <div class="edit-links">
+          <button mat-button type="button" (click)="goTo(stepData)" data-testid="edit-data">
+            <mat-icon>edit</mat-icon>
+            {{ 'createCampaign.preview.editData' | translate }}
+          </button>
+          <button mat-button type="button" (click)="goTo(stepZone)" data-testid="edit-zone">
+            <mat-icon>edit_location_alt</mat-icon>
+            {{ 'createCampaign.preview.editZone' | translate }}
+          </button>
+        </div>
+      </div>
+
       <div class="actions">
-        <button mat-flat-button type="submit" class="publish" [disabled]="submitting() || uploading()">
+        <button mat-flat-button type="submit" class="publish" [disabled]="submitting() || uploading()" data-testid="publish">
           <span class="publish-main">{{ submitting() ? 'Publicando…' : 'Publicar ahora' }}</span>
           <span class="publish-sub">Se publica al instante, sin esperar aprobación.</span>
         </button>
